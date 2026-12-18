@@ -53,8 +53,12 @@ if [ -n "${PUBLIER_VERSION:-}" ]; then
 	info "Installing publier ${TAG} (pinned via PUBLIER_VERSION)"
 else
 	info "Resolving latest release"
-	# The `latest` endpoint is cacheable + doesn't require auth for public repos.
-	TAG="$(curl -fsSL "${API_BASE}/releases/latest" \
+	# The `latest` endpoint needs no auth for a public repo, but an anonymous caller shares GitHub's 60 requests an
+	# hour per IP, which CI runners behind one address exhaust (403). Send GH_TOKEN or GITHUB_TOKEN when one is set.
+	TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
+	set --
+	[ -n "$TOKEN" ] && set -- -H "Authorization: Bearer ${TOKEN}"
+	TAG="$(curl -fsSL "$@" "${API_BASE}/releases/latest" \
 		| grep -m1 '"tag_name":' \
 		| sed 's/.*"tag_name": *"\([^"]*\)".*/\1/')"
 	[ -n "$TAG" ] || die "could not resolve latest release tag"
