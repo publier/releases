@@ -43,7 +43,8 @@ OS="$(uname -s)"
 ARCH="$(uname -m)"
 case "$OS-$ARCH" in
 	Linux-x86_64) PLATFORM="linux-x64" ;;
-	*) die "Unsupported platform: ${OS}-${ARCH}. publier is linux-x64 only today. Track macOS/Windows support at https://github.com/${RELEASES_REPO}/issues" ;;
+	Linux-aarch64|Linux-arm64) PLATFORM="linux-arm64" ;;
+	*) die "Unsupported platform: ${OS}-${ARCH}. publier runs on linux-x64 and linux-arm64 today. Track macOS/Windows support at https://github.com/${RELEASES_REPO}/issues" ;;
 esac
 
 # --- Version resolution -------------------------------------------------------
